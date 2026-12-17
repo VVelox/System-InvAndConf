@@ -307,7 +307,11 @@ SKIP: {
 	my $report = System::InvAndConf->collect;
 	is( $report->{host}{system}{os}, $OSNAME, 'live host os' );
 	ok( defined( $report->{memory}{totals}{memory} ), 'live memory' );
-	ok( ref( $report->{pci}{devices} ) eq 'ARRAY',          'live pci' );
+	SKIP: {
+		# pciconf -lvc needs /dev/pci opened read-write on FreeBSD
+		skip( 'live pci needs root', 1 ) if $EUID != 0;
+		ok( ref( $report->{pci}{devices} ) eq 'ARRAY', 'live pci' );
+	}
 	ok( ref( $report->{storage}{filesystems} ) eq 'ARRAY',  'live filesystems' );
 	ok( ref( $report->{network}{interfaces} ) eq 'ARRAY',   'live network' );
 	ok( ref( $report->{skipped} ) eq 'ARRAY',               'live skipped' );
