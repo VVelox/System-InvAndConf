@@ -138,6 +138,8 @@ is( $no_version->{containers}{sdc1}, 'luks', 'luks without a version from an old
 # lookups on Linux
 {
 	local $System::InvAndConf::Storage::Inventory::Encryption::MAP = $map;
+	# keep /dev symlinks on the host running the tests out of the lookups
+	local $System::InvAndConf::Util::ROOT = tempdir( CLEANUP => 1 );
 	is_deeply( $fields->( $E->can('device_fields')->('sda3') ),      [ 1, 'luks2' ],    'LUKS2 partition' );
 	is_deeply( $fields->( $E->can('device_fields')->('/dev/sdb1') ), [ 1, 'luks1' ],    'LUKS1 partition by path' );
 	is_deeply( $fields->( $E->can('device_fields')->('sdc1') ),      [ 1, 'luks2' ],    'closed container' );
@@ -406,6 +408,8 @@ EOF_ZPOOL
 is_deeply( $freebsd_map->{pools}, { zroot => 'geli' }, 'pool on GELI' );
 {
 	local $System::InvAndConf::Storage::Inventory::Encryption::MAP = $freebsd_map;
+	# keep /dev symlinks on the host running the tests out of the lookups
+	local $System::InvAndConf::Util::ROOT = tempdir( CLEANUP => 1 );
 	is_deeply( $fields->( $E->can('device_fields')->('ada0p3') ), [ 1, 'geli' ], 'GELI partition' );
 	is_deeply( $fields->( $E->can('device_fields')->('da0') ),    [ 1, 'geli' ], 'GELI whole disk' );
 	is_deeply(
